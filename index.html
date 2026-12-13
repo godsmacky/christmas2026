@@ -443,7 +443,7 @@ const Music = (() => {
   let current;
   // The invite's song: an MP3 that starts with the envelope tap. If it can't play, the synthesised carols take over.
   const song = new Audio('assets/music/xmas.mp3');
-  song.loop = true; song.preload = 'metadata'; song.volume = .8; song.setAttribute('playsinline', '');
+  song.loop = true; song.preload = 'auto'; song.volume = .8; song.setAttribute('playsinline', '');
   let usingSong = true;
   function startCarols(){
     if (!ctx || playing) return;
@@ -479,7 +479,65 @@ const Music = (() => {
     const t = ctx.currentTime + .02, seq = kind === 'santa' ? ['G4','B4','D5'] : kind === 'reindeer' ? ['D5','G5'] : ['E5','G5'];
     seq.forEach((n,i)=> bell(N[n], t + i*.11, .25, .2)); for (let i=0;i<4;i++) jingle(t + i*.06, .07);
   }
-  return { start, setMuted, ding, song, get muted(){return muted}, get usingSong(){return usingSong} };
+  // briefly turn the song down so voices can be heard over it
+  let duckT;
+  function duck(ms){ song.volume = .3; clearTimeout(duckT); duckT = setTimeout(()=>{ song.volume = .8; }, ms); }
+
+  // Woof! A short pitched bark made from a falling tone plus a puff of noise
+  function bark(t, p){
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(420*p, t); o.frequency.exponentialRampToValueAtTime(150*p, t + .17);
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(1100*p, t); f.frequency.exponentialRampToValueAtTime(420*p, t + .17);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + .24);
+    if (!noiseBuf){ noiseBuf = ctx.createBuffer(1, ctx.sampleRate*.25, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900*p; nf.Q.value = .8;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(.35, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08);
+    n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t + .1);
+  }
+  function woof(p = 1){
+    init(); if (!ctx || muted) return; if (ctx.state === 'suspended') ctx.resume();
+    duck(900); const t = ctx.currentTime + .02; bark(t, p); bark(t + .3, p * .96);
+  }
+
+  // Ho ho ho! Spoken in a deep voice where the phone can, otherwise a deep sung "ho" three times
+  let deepVoice = null;
+  function pickVoice(){
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    deepVoice = vs.find(v => /en/i.test(v.lang) && /male|daniel|fred|alex|george|david|guy|ryan/i.test(v.name) && !/female/i.test(v.name))
+             || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if (window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+  function hoSynth(){
+    const t0 = ctx.currentTime + .02;
+    [0, .36, .72].forEach((d, i) => {
+      const t = t0 + d, o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(i === 2 ? 98 : 110, t); o.frequency.linearRampToValueAtTime(i === 2 ? 82 : 98, t + .28);
+      const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 480; f1.Q.value = 5;
+      const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 820; f2.Q.value = 6;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .32);
+      o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(master); o.start(t); o.stop(t + .34);
+    });
+  }
+  function hoho(){
+    init(); if (muted) return; if (ctx && ctx.state === 'suspended') ctx.resume();
+    duck(1800);
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance){
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance('Ho! Ho! Ho!');
+        if (deepVoice) u.voice = deepVoice;
+        u.pitch = .1; u.rate = .8; u.volume = 1;
+        let spoke = false; u.onstart = () => { spoke = true; };
+        speechSynthesis.speak(u);
+        setTimeout(() => { if (!spoke && ctx) hoSynth(); }, 700);   // no voice available: use the sung version
+        return;
+      } catch (e) {}
+    }
+    if (ctx) hoSynth();
+  }
+  return { start, setMuted, ding, woof, hoho, song, get muted(){return muted}, get usingSong(){return usingSong} };
 })();
 
 /* ---------------- Open envelope ---------------- */

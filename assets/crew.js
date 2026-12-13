@@ -30,6 +30,13 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const sound = k => { if (typeof Music !== 'undefined' && Music.ding) Music.ding(k); };
+// Santa says ho ho ho, the dogs woof (Simba a bit deeper than Bella), elves jingle
+const voice = c => {
+  if (typeof Music === 'undefined') return;
+  if (c.costume === 'santa' && Music.hoho) Music.hoho();
+  else if (c.costume === 'reindeer' && Music.woof) Music.woof(c.name === 'Simba' ? .8 : 1.15);
+  else sound(c.costume);
+};
 
 /* ---------- Cartoon parts (limbs are separate groups so they can move) ---------- */
 const SVG = {
@@ -100,7 +107,7 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
     tag.innerHTML = `<b>${c.role || kindName(c)}</b>` + (c.name ? `<span class="nm">${c.name}</span>` : `<span class="nm who">Who's this?</span>`) + (c.note ? `<em>${c.note}</em>` : '');
     b.appendChild(tag);
     b.style.transitionDelay = (1.1 + i * .12) + 's';
-    b.addEventListener('click', () => { flash(b, 'jump', 700); flash(b, 'waving', 1600); sound(c.costume); });
+    b.addEventListener('click', () => { flash(b, 'jump', 700); flash(b, 'waving', 1600); voice(c); });
     root.appendChild(b);
     // every so often, someone waves
     if (!REDUCED) setInterval(() => { if (Math.random() < .35) flash(b, 'waving', 1600); }, rand(3500, 6000));
@@ -182,7 +189,7 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
   }
   function tap(s) {
     s.pause = 2.6; s.el.classList.remove('walking');
-    flash(s.el, 'jump', 700); flash(s.el, 'waving', 1600); say(s); sound(s.c.costume);
+    flash(s.el, 'jump', 700); flash(s.el, 'waving', 1600); say(s); voice(s.c);
   }
   function idleAct(s) {
     const r = Math.random();
@@ -265,78 +272,100 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
     if (e.clientY > groundTop + 6) gather(e.clientX - r.left); else wish(e.clientX, e.clientY);
   });
 
-  /* --- party buttons --- */
-  let busy = null;
+  /* --- party buttons: one tap starts, tapping another switches straight over, tapping the lit one stops it --- */
+  let current = null;                                   // { act, btn, timers, stop }
+  function later(fn, ms) { const id = setTimeout(fn, ms); if (current) current.timers.push(id); return id; }
+  function every(fn, ms) { const id = setInterval(fn, ms); if (current) current.timers.push(id); return id; }
+  const backToWandering = () => actors.forEach(s => { s.mode = 'wander'; s.el.classList.remove('dance'); s.onArrive = null; if (!s.held) s.pause = rand(.3, 1.5); });
   const ACTIONS = {
-    dance() {
-      st.classList.add('disco');
-      actors.forEach((s, i) => { s.mode = 'dance'; s.el.classList.remove('walking'); s.el.classList.add('dance'); s.el.style.setProperty('--dd', (i % 2 ? -.23 : 0) + 's'); });
-      say(byName('Alvina'), 'DJ Alvina, hit it! 🎧', 2600);
-      setTimeout(() => say(byName('Sandy'), 'Ho ho ho! Look at me go! 🕺', 2400), 1800);
-      setTimeout(() => say(byName('Bella'), 'Woof woof! 🐾', 2000), 3400);
-      let beats = 0; const t = setInterval(() => { sound(beats % 3 ? 'elf' : 'santa'); if (++beats > 12) clearInterval(t); }, 480);
-      return 6500;
+    dance: {
+      start() {
+        st.classList.add('disco');
+        actors.forEach((s, i) => { s.mode = 'dance'; s.onArrive = null; s.el.classList.remove('walking'); s.el.classList.add('dance'); s.el.style.setProperty('--dd', (i % 2 ? -.23 : 0) + 's'); });
+        say(byName('Alvina'), 'DJ Alvina, hit it! 🎧', 2600);
+        later(() => { say(byName('Sandy'), 'Ho ho ho! Look at me go! 🕺', 2400); voice(byName('Sandy').c); }, 1800);
+        later(() => { say(byName('Bella'), 'Woof woof! 🐾', 2000); voice(byName('Bella').c); }, 3600);
+        later(() => { say(byName('Simba'), 'Woof! I\'ve got moves! 🐾', 2000); voice(byName('Simba').c); }, 5600);
+        later(() => say(byName('Inaaya'), 'Dance-off! 💃', 2000), 7400);
+        let beats = 0; every(() => { if (beats++ < 28) sound(beats % 4 ? 'elf' : 'santa'); }, 480);
+        return 14000;
+      },
+      stop() { st.classList.remove('disco'); backToWandering(); }
     },
-    snow() {
-      addFlakes(90, true, 8000); st.classList.add('blizzard');
-      setTimeout(() => st.classList.remove('blizzard'), 7000);
-      say(byName('Yoshna'), 'Snowball fight! First to 3 wins ❄️');
-      setTimeout(() => say(byName('Simba'), 'Brrr! Good thing I have fur 💛'), 1500);
-      return 3000;
+    snow: {
+      start() {
+        addFlakes(90, true, 8000); st.classList.add('blizzard');
+        say(byName('Yoshna'), 'Snowball fight! First to 3 wins ❄️');
+        later(() => say(byName('Simba'), 'Brrr! Good thing I have fur 💛'), 1500);
+        return 7000;
+      },
+      stop() { st.classList.remove('blizzard'); fx.querySelectorAll('.flake.big').forEach(f => f.remove()); }
     },
-    photo() {
-      const order = ['Bella', 'Yoshna', 'Alvina', 'Sandy', 'Mala', 'Inaaya', 'Simba'];
-      const line = order.map(n => actors.find(s => s.c.name === n)).filter(Boolean);
-      actors.forEach(s => { if (!line.includes(s)) line.push(s); });
-      line.forEach((s, k) => {
-        s.mode = 'photo'; s.pause = 0; s.boost = 3; s.held = false;
-        s.target = (k + .5) / line.length;
-        s.onArrive = () => { s.pause = 99; s.el.classList.remove('walking'); };
-      });
-      say(byName('Sandy'), 'Everyone! Group photo! 📸');
-      setTimeout(() => {
-        line.forEach((s, k) => setTimeout(() => { say(s, pick(['Cheese! 😁', 'Merry Christmas!', 'Say cheese!', '✌️'])); flash(s.el, 'waving', 1600); }, k * 90));
-        setTimeout(() => {
-          const f = $('.flashbulb'); flash(f, 'on', 700); sound('santa');
-          const cap = $('.photo-cap'); flash(cap, 'on', 3400);
-        }, 900);
-        setTimeout(() => line.forEach(s => { s.mode = 'wander'; s.pause = rand(.5, 2); s.onArrive = null; }), 4600);
-      }, 2600);
-      return 7000;
-    },
-    gifts() {
-      const msgs = ['A hug from Bella 🐾', 'Extra dessert from Chef Mala 🍰', 'One free cheat from Yoshna 🎲', 'A song request for DJ Alvina 🎧',
-        'Chaos, courtesy of Inaaya 😈', 'A big ho ho ho from Santa Sandy 🎅', 'Golden fur, all over you 💛', 'Seconds AND thirds! 🍛', 'A lolly… (don\'t tell Inaaya) 🍭'];
-      const cols = ['#d22b34', '#2b7bd2', '#1f9a4e', '#e6c46a', '#9b4dd2'];
-      for (let i = 0; i < 5; i++) setTimeout(() => {
-        const p = document.createElement('button'); p.className = 'present'; p.setAttribute('aria-label', 'Open a present');
-        const c = pick(cols);
-        p.innerHTML = `<svg viewBox="0 0 60 60"><rect class="box" x="6" y="24" width="48" height="34" rx="3" fill="${c}"/><rect x="26" y="24" width="8" height="34" fill="#fff6d2"/><g class="lid"><rect x="2" y="16" width="56" height="10" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)"/><rect x="26" y="16" width="8" height="10" fill="#fff6d2"/><path d="M30 16 C 18 2, 8 12, 30 16 C 52 12, 42 2, 30 16Z" fill="#fff6d2" stroke="#e6c46a" stroke-width="1.5"/></g></svg>`;
-        p.style.left = rand(4, 84) + '%'; p.style.bottom = rand(2, 14) + '%';
-        fx.parentNode.appendChild(p);
-        let opened = false;
-        p.addEventListener('click', () => {
-          if (opened) return; opened = true; p.classList.add('open');
-          const r = p.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, 40, .5); sound('elf');
-          const m = document.createElement('span'); m.className = 'gift-msg'; m.textContent = pick(msgs); p.appendChild(m);
-          setTimeout(() => p.remove(), 2600);
+    photo: {
+      start() {
+        const order = ['Bella', 'Yoshna', 'Alvina', 'Sandy', 'Mala', 'Inaaya', 'Simba'];
+        const line = order.map(n => actors.find(s => s.c.name === n)).filter(Boolean);
+        actors.forEach(s => { if (!line.includes(s)) line.push(s); });
+        line.forEach((s, k) => {
+          s.mode = 'photo'; s.pause = 0; s.boost = 3;
+          s.target = (k + .5) / line.length;
+          s.onArrive = () => { s.pause = 99; s.el.classList.remove('walking'); };
         });
-        setTimeout(() => { if (!opened) { p.classList.add('gone'); setTimeout(() => p.remove(), 600); } }, 22000);
-      }, i * 260);
-      say(byName('Inaaya'), 'PRESENTS!! Tap them! 🎁');
-      return 1600;
+        say(byName('Sandy'), 'Everyone! Group photo! 📸');
+        later(() => {
+          line.forEach((s, k) => later(() => { say(s, pick(['Cheese! 😁', 'Merry Christmas!', 'Say cheese!', '✌️'])); flash(s.el, 'waving', 1600); }, k * 90));
+          later(() => { flash($('.flashbulb'), 'on', 700); sound('santa'); $('.photo-cap').classList.add('on'); }, 900);
+        }, 2600);
+        return 7400;
+      },
+      stop() { $('.photo-cap').classList.remove('on'); backToWandering(); }
+    },
+    gifts: {
+      start() {
+        const msgs = ['A hug from Bella 🐾', 'Extra dessert from Chef Mala 🍰', 'One free cheat from Yoshna 🎲', 'A song request for DJ Alvina 🎧',
+          'Chaos, courtesy of Inaaya 😈', 'A big ho ho ho from Santa Sandy 🎅', 'Golden fur, all over you 💛', 'Seconds AND thirds! 🍛', 'A lolly… (don\'t tell Inaaya) 🍭'];
+        const cols = ['#d22b34', '#2b7bd2', '#1f9a4e', '#e6c46a', '#9b4dd2'];
+        for (let i = 0; i < 5; i++) setTimeout(() => {
+          const p = document.createElement('button'); p.className = 'present'; p.setAttribute('aria-label', 'Open a present');
+          const c = pick(cols);
+          p.innerHTML = `<svg viewBox="0 0 60 60"><rect class="box" x="6" y="24" width="48" height="34" rx="3" fill="${c}"/><rect x="26" y="24" width="8" height="34" fill="#fff6d2"/><g class="lid"><rect x="2" y="16" width="56" height="10" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)"/><rect x="26" y="16" width="8" height="10" fill="#fff6d2"/><path d="M30 16 C 18 2, 8 12, 30 16 C 52 12, 42 2, 30 16Z" fill="#fff6d2" stroke="#e6c46a" stroke-width="1.5"/></g></svg>`;
+          p.style.left = rand(4, 84) + '%'; p.style.bottom = rand(2, 14) + '%';
+          fx.parentNode.appendChild(p);
+          let opened = false;
+          p.addEventListener('click', () => {
+            if (opened) return; opened = true; p.classList.add('open');
+            const r = p.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, 40, .5); sound('elf');
+            const m = document.createElement('span'); m.className = 'gift-msg'; m.textContent = pick(msgs); p.appendChild(m);
+            setTimeout(() => p.remove(), 2600);
+          });
+          setTimeout(() => { if (!opened) { p.classList.add('gone'); setTimeout(() => p.remove(), 600); } }, 22000);
+        }, i * 260);
+        say(byName('Inaaya'), 'PRESENTS!! Tap them! 🎁');
+        return 1800;
+      },
+      stop() {}
     }
   };
   const bar = document.getElementById('stage-bar');
+  function stopCurrent() {
+    if (!current) return;
+    current.timers.forEach(id => { clearTimeout(id); clearInterval(id); });
+    ACTIONS[current.act].stop();
+    current.btn.classList.remove('active');
+    current = null;
+  }
   if (bar) bar.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]'); if (!b || busy) return;
-    if (st.getBoundingClientRect().top < 0 || st.getBoundingClientRect().bottom > innerHeight) st.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const ms = ACTIONS[b.dataset.act]();
-    bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-    busy = setTimeout(() => {
-      busy = null; bar.querySelectorAll('button').forEach(x => x.classList.remove('active'));
-      if (b.dataset.act === 'dance') { st.classList.remove('disco'); actors.forEach(s => { s.mode = 'wander'; s.el.classList.remove('dance'); s.pause = rand(.3, 1.5); }); }
-    }, ms);
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const act = b.dataset.act, same = current && current.act === act;
+    stopCurrent();
+    if (same) return;                                   // tapping the lit button turns it off
+    const r = st.getBoundingClientRect();
+    if (r.top < -r.height * .3 || r.bottom > innerHeight + r.height * .3) st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    current = { act, btn: b, timers: [] };
+    b.classList.add('active');
+    const ms = ACTIONS[act].start();
+    const mine = current;
+    later(() => { if (current === mine) stopCurrent(); }, ms);
   });
 
   if (REDUCED) { actors.forEach(s => s.el.style.transform = `translate3d(${s.x * (W - s.w)}px,0,0)`); return; }
