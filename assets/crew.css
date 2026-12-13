@@ -9,7 +9,7 @@
 .hat svg{display:block;width:100%}
 .fig.santa .hat{width:128%;transform:translate(-44%,-58%)}
 .fig.elf .hat{width:112%;transform:translate(-50%,-66%)}
-.fig.reindeer .hat{width:150%;transform:translate(-50%,var(--hat-y,-62%));z-index:1}
+.fig.reindeer .hat{width:150%;transform:translate(-50%,var(--hat-y,-62%));z-index:-1}
 .ears{position:absolute;left:-22%;right:-22%;top:28%;height:40%;z-index:-1;pointer-events:none}
 .ears svg{width:100%;height:100%;display:block}
 .body{position:relative;width:100%;margin-top:-9%;z-index:2;display:block;overflow:visible}

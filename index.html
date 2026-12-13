@@ -54,8 +54,11 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--green);
     transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.15);
     background-image:linear-gradient(var(--cream),#f3ead3)}
-  .letter .l1{font-family:var(--script);font-size:clamp(26px,8vw,40px);line-height:1}
-  .letter .l2{font-size:clamp(10px,2.8vw,13px);letter-spacing:.25em;text-transform:uppercase;margin-top:6px}
+  .envelope{font-family:var(--serif)}
+  .letter .l1{font-family:var(--script);font-size:clamp(30px,9vw,46px);line-height:1;color:#123f27}
+  .letter .l2{margin-top:6px;line-height:1}
+  .letter .l2 i{display:block;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(13px,3.8vw,17px);color:#5a6b4f}
+  .letter .l2 b{display:block;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:clamp(13px,3.9vw,18px);letter-spacing:.2em;padding-left:.2em;margin-top:2px;color:#a07a22}
   .envelope.open .letter{transform:translateY(-62%)}
   .env-front{position:absolute;inset:0;z-index:3;pointer-events:none}
   .env-front svg{width:100%;height:100%;display:block}
@@ -165,7 +168,7 @@
   <p class="sub">A festive invitation awaits</p>
   <button class="envelope" id="envelope" aria-label="Open your Christmas invitation">
     <div class="env-back"></div>
-    <div class="letter"><div class="l1">Merry Christmas</div><div class="l2">from the Ramasawmys</div></div>
+    <div class="letter"><div class="l1">Merry Christmas</div><div class="l2"><i>from the</i><b>Ramasawmys</b></div></div>
     <div class="env-front">
       <svg viewBox="0 0 290 200" preserveAspectRatio="none" aria-hidden="true">
         <defs>

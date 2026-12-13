@@ -17,8 +17,8 @@ const CREW = [
     lines:['CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁', 'Merry Christmas! 🎄'] },
   { img:'assets/crew/dog1.png', crop:[.12,.34,.76,.64], costume:'reindeer', name:'Bella',  role:'Welcome committee', note:'',
     lines:['Woof! Welcome! 🐾', 'Belly rubs at the door please', 'Golden fur, free with every hug 💛'] },
-  { img:'assets/crew/dog2.png', crop:[.19,.36,.62,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
-    hatY:'-50%', face:'brightness(1.2) saturate(1.1)',
+  { img:'assets/crew/dog2.png', crop:[.16,.36,.68,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
+    hatY:'-80%', face:'brightness(1.2) saturate(1.1)',
     lines:['Did someone say snacks? 🍖', 'Woof! I am on the welcome committee', 'Hugs come with fur 💛'] },
 ];
 const LINES = {
