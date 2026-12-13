@@ -441,26 +441,45 @@ const Music = (() => {
     }
   }
   let current;
-  function start(){
-    init(); if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    if (playing) return;
+  // The invite's song: an MP3 that starts with the envelope tap. If it can't play, the synthesised carols take over.
+  const song = new Audio('assets/music/xmas.mp3');
+  song.loop = true; song.preload = 'metadata'; song.volume = .8; song.setAttribute('playsinline', '');
+  let usingSong = true;
+  function startCarols(){
+    if (!ctx || playing) return;
     playing = true; current = buildQueue(songs[songIdx]); queue = current.events.slice();
     nextTime = ctx.currentTime + .15;
     timer = setInterval(schedule, 120); schedule();
   }
+  function fallBack(){ if (!usingSong) return; usingSong = false; song.pause(); startCarols(); }
+  song.addEventListener('error', fallBack);
+  function start(){
+    init();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (usingSong) {
+      song.muted = muted;
+      const p = song.play();                       // must happen inside the tap for phones to allow it
+      if (p && p.catch) p.catch(fallBack);
+    } else startCarols();
+  }
   function setMuted(m){
-    muted = m; if (!ctx) return;
+    muted = m; song.muted = m;
+    if (usingSong && !m && song.paused) song.play().catch(()=>{});
+    if (!ctx) return;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(m ? 0 : .55, ctx.currentTime, .08);
   }
-  document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; document.hidden ? ctx.suspend() : (!muted && ctx.resume()); });
+  let wasPlaying = false;
+  document.addEventListener('visibilitychange', ()=>{
+    if (document.hidden) { wasPlaying = usingSong && !song.paused; song.pause(); if (ctx) ctx.suspend(); }
+    else { if (wasPlaying && !muted) song.play().catch(()=>{}); if (ctx && !muted) ctx.resume(); }
+  });
   function ding(kind){
     init(); if (!ctx || muted) return; if (ctx.state === 'suspended') ctx.resume();
     const t = ctx.currentTime + .02, seq = kind === 'santa' ? ['G4','B4','D5'] : kind === 'reindeer' ? ['D5','G5'] : ['E5','G5'];
     seq.forEach((n,i)=> bell(N[n], t + i*.11, .25, .2)); for (let i=0;i<4;i++) jingle(t + i*.06, .07);
   }
-  return { start, setMuted, ding, get muted(){return muted} };
+  return { start, setMuted, ding, song, get muted(){return muted}, get usingSong(){return usingSong} };
 })();
 
 /* ---------------- Open envelope ---------------- */
