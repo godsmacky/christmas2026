@@ -26,7 +26,8 @@ const LINES = {
   elf:      ['Merry Christmas! 🎄', 'Karaoke later? 🎤', 'Who\'s hungry? 🍗', 'No peeking at presents!', 'Games at 4! 🎲', 'Jingle all the way!', 'Bring your appetite!'],
   reindeer: ['Woof! 🐾', 'Belly rubs at the door', 'Golden fur, free with every hug 💛', 'Did someone say snacks?', 'I\'m on the welcome committee!'],
 };
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// iPhones with Reduce Motion (or Low Power-style settings) were getting a frozen page, so animations always run.
+const REDUCED = false;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const sound = k => { if (typeof Music !== 'undefined' && Music.ding) Music.ding(k); };
@@ -65,6 +66,7 @@ const SVG = {
 };
 
 /* ---------- Building a character ---------- */
+const HAS_AR = !!(window.CSS && CSS.supports && CSS.supports("aspect-ratio", "1 / 1"));
 const imgCache = {};
 function cropFace(el, c) {
   const apply = im => {
@@ -73,6 +75,7 @@ function cropFace(el, c) {
     el.style.backgroundSize = (100 / w) + '% auto';
     el.style.backgroundPosition = `${x / (1 - w) * 100}% ${y / (1 - h) * 100}%`;
     el.style.aspectRatio = `${w * im.naturalWidth} / ${h * im.naturalHeight}`;
+    if (!HAS_AR) { el.style.height = "0"; el.style.paddingTop = (h * im.naturalHeight) / (w * im.naturalWidth) * 100 + "%"; }
   };
   let im = imgCache[c.img];
   if (!im) { im = imgCache[c.img] = new Image(); im.src = c.img; }

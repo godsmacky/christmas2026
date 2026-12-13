@@ -168,7 +168,13 @@
   #music.playing::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--gold);animation:ring 1.8s ease-out infinite}
   @keyframes ring{from{opacity:.7;transform:scale(.9)}to{opacity:0;transform:scale(1.25)}}
 
-  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition-duration:.01s!important} }
+  @media (prefers-reduced-motion:reduce){ #music.playing::after{animation:none} }
+  /* Older iPhones (Safari 14 and below) have no aspect-ratio: give these boxes real heights */
+  @supports not (aspect-ratio:1){
+    .envelope{height:calc(min(86vw,420px) / 1.45)}
+    .seal{height:clamp(58px,17vw,78px)}
+    .p1{height:80%} .p2{height:52%}
+  }
 </style>
 </head>
 <body>
@@ -326,7 +332,6 @@
   size(); addEventListener('resize', size);
   const n = Math.round(Math.min(110, Math.max(45, innerWidth/7)));
   for (let i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.6+.3,d:Math.random()*Math.PI*2,gold:Math.random()<.18});
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   (function tick(){
     x.clearRect(0,0,W,H);
     for (const f of flakes){

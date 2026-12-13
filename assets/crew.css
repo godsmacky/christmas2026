@@ -126,7 +126,6 @@
 .cd-label + .countdown{margin-top:8px}
 .cd-now{font-size:24px;font-weight:700}
 
-@media (prefers-reduced-motion:reduce){ .sleigh-fly,.flake{display:none} }
 
 /* ================= Interactive North Pole ================= */
 .backdrop #tree,.backdrop #house,.backdrop #moon{cursor:pointer}
@@ -209,3 +208,4 @@
 .stage-bar button:active{transform:scale(.96)}
 .stage-bar button.active{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:var(--green-deep)}
 @media (min-width:560px){ .stage-bar{grid-template-columns:repeat(4,1fr);max-width:640px} }
+@supports not (aspect-ratio:1){ @media (min-width:560px){ .stage{height:min(560px,70vw)} } }
