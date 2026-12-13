@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/crew.css">
 <style>
   :root{
     --green:#123f27; --green-deep:#0a2a18; --gold:#e6c46a; --gold-soft:#f3dc98; --cream:#fbf6ea;
@@ -169,7 +170,7 @@
           <linearGradient id="eg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfa850"/><stop offset="1" stop-color="#e0bf6d"/></linearGradient>
         </defs>
         <path d="M0 0 L145 112 L0 200 Z" fill="url(#eg2)"/>
-        <path d="M290 0 L145 112 L290 200 Z" fill="url(#eg2)" opacity=".92"/>
+        <path d="M290 0 L145 112 L290 200 Z" fill="#d6b05c"/>
         <path d="M0 200 L145 100 L290 200 Z" fill="url(#eg1)"/>
         <path d="M0 200 L145 100 L290 200" fill="none" stroke="rgba(120,80,20,.25)" stroke-width="1"/>
       </svg>
@@ -196,7 +197,7 @@
     <h1><span>Christmas</span><span class="eve">Eve</span></h1>
     <p class="with">with the Ramasawmys</p>
     <div class="divider"><i></i><svg viewBox="0 0 24 24"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#e6c46a"/></svg><i></i></div>
-    <p class="when"><span class="nw">Thursday 24 December</span> <span class="nw">· From 4pm</span></p>
+    <p class="when"><span class="nw">Thursday 24 December ·</span> <span class="nw">From 4pm</span></p>
     <a class="where" href="https://www.google.com/maps/search/?api=1&query=54+Clapham+Avenue+Wollert+VIC+3750" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="#e6c46a" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
       <span><span class="nw">54 Clapham Avenue,</span> <span class="nw">Wollert VIC 3750</span></span>
@@ -208,14 +209,8 @@
     </div>
 
     <h2 class="rundown-title">The Festive Rundown</h2>
-    <ul class="rundown">
-      <li><b>Games</b><span>Yoshna <em>(no cheating… mostly)</em></span></li>
-      <li><b>Karaoke</b><span>Alvina <em>(earplugs optional)</em></span></li>
-      <li><b>Food</b><span>Mala <em>(come hungry!)</em></span></li>
-      <li><b>Free advice</b><span>Sandy <em>(whether you ask or not)</em></span></li>
-      <li><b>Chaos</b><span>Inaaya</span></li>
-      <li><b>Welcome committee</b><span>Bella &amp; Simba 🐾</span></li>
-    </ul>
+    <p class="crew-hint">Meet the crew (tap one!)</p>
+    <div class="crew" id="crew"></div>
 
     <p class="signoff">You'll leave covered in golden fur of love 💛</p>
     <svg class="swash" viewBox="0 0 300 30" aria-hidden="true"><path d="M5 18 C 80 2, 120 30, 150 16 S 230 4, 295 14" fill="none" stroke="#e6c46a" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -382,7 +377,12 @@ const Music = (() => {
     master.gain.setTargetAtTime(m ? 0 : .55, ctx.currentTime, .08);
   }
   document.addEventListener('visibilitychange', ()=>{ if (!ctx) return; document.hidden ? ctx.suspend() : (!muted && ctx.resume()); });
-  return { start, setMuted, get muted(){return muted} };
+  function ding(kind){
+    init(); if (!ctx || muted) return; if (ctx.state === 'suspended') ctx.resume();
+    const t = ctx.currentTime + .02, seq = kind === 'santa' ? ['G4','B4','D5'] : kind === 'reindeer' ? ['D5','G5'] : ['E5','G5'];
+    seq.forEach((n,i)=> bell(N[n], t + i*.11, .25, .2)); for (let i=0;i<4;i++) jingle(t + i*.06, .07);
+  }
+  return { start, setMuted, ding, get muted(){return muted} };
 })();
 
 /* ---------------- Open envelope ---------------- */
@@ -396,7 +396,6 @@ env.addEventListener('click', () => {
   env.classList.add('open');
   setTimeout(() => { scene.classList.add('gone'); invite.classList.add('show'); mbtn.classList.add('on','playing'); window.scrollTo(0,0); }, 1700);
   setTimeout(() => { scene.style.display = 'none'; }, 2800);
-  document.querySelectorAll('.rundown li').forEach((li,i)=> li.style.transitionDelay = (1.1 + i*.12) + 's');
 });
 mbtn.addEventListener('click', () => {
   const m = !Music.muted; Music.setMuted(m);
@@ -430,5 +429,6 @@ document.getElementById('cal').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
 });
 </script>
+<script src="assets/crew.js"></script>
 </body>
 </html>
