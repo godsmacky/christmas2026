@@ -7,14 +7,14 @@
 const CREW = [
   { img:'assets/crew/sandy.png', crop:[.06,.03,.88,.90], costume:'santa',   skin:'#b98258', name:'Sandy',  role:'Santa', note:'',
     lines:['Ho ho ho! 🎅', 'Have you been good this year? 👀', 'See you on the 24th!', 'Who ate my cookies? 🍪'] },
-  { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games',       note:'(no cheating… mostly)',
+  { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games Coordinator', note:'(no cheating… mostly)',
     lines:['Games at 4! 🎲', 'I never cheat… often 😇', 'Ready to lose? 😏', 'Rules are more like guidelines'] },
-  { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'Karaoke',     note:'(earplugs optional)',
-    lines:['Mic check! 🎤', 'Karaoke later? 🎶', 'Earplugs at the door 😅', 'All I want for Christmas is… the mic'] },
-  { img:'assets/crew/mala.png',  crop:[.10,.05,.80,.86], costume:'elf',      skin:'#c08865', name:'Mala',   role:'Food',        note:'(come hungry!)',
+  { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'DJ',          note:'(earplugs optional)',
+    lines:['DJ Alvina in the house! 🎧', 'Turn it up! 🎶', 'Requests? I\'ll think about it 😏', 'Earplugs at the door 😅'] },
+  { img:'assets/crew/mala.png',  crop:[.07,.07,.86,.86], costume:'elf',      skin:'#b07a58', name:'Mala',   role:'Chef Extraordinaire', note:'(come hungry!)',
     lines:['Come hungry! 🍛', 'Who wants seconds?', 'Dinner is nearly ready!', 'Save room for dessert 🍰'] },
-  { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'',
-    lines:['CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁', 'Merry Christmas! 🎄'] },
+  { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'(if she asks for lollies, do not give in)',
+    lines:['Can I have lollies? 🍭', 'Pleeease, just one lolly? 🥺', 'CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁'] },
   { img:'assets/crew/dog1.png', crop:[.12,.34,.76,.64], costume:'reindeer', name:'Bella',  role:'Welcome committee', note:'',
     lines:['Woof! Welcome! 🐾', 'Belly rubs at the door please', 'Golden fur, free with every hug 💛'] },
   { img:'assets/crew/dog2.png', crop:[.16,.36,.68,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
@@ -107,61 +107,82 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
   });
 })();
 
-/* ---------- North Pole stage: the crew wander, chat and hop ---------- */
+/* ---------- North Pole stage: wander, drag, tap the scenery, party buttons ---------- */
 (function buildStage() {
   const st = document.getElementById('stage'); if (!st) return;
-  const layer = st.querySelector('.actors');
+  const layer = st.querySelector('.actors'), fx = st.querySelector('.stage-fx'), svg = st.querySelector('.backdrop');
+  const $ = s => st.querySelector(s);
 
-  // falling snow + twinkling stars + roof lights
-  const fx = st.querySelector('.stage-fx');
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement('i'); s.className = 'flake';
-    s.style.left = rand(0, 100) + '%'; s.style.animationDuration = rand(5, 10) + 's'; s.style.animationDelay = -rand(0, 10) + 's';
-    s.style.width = s.style.height = rand(2, 5) + 'px'; s.style.setProperty('--drift', rand(-30, 30) + 'px');
-    fx.appendChild(s);
+  function addFlakes(n, big, life) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i'); s.className = 'flake' + (big ? ' big' : '');
+      s.style.left = rand(0, 100) + '%';
+      s.style.animationDuration = rand(big ? 3 : 5, big ? 6 : 11) + 's';
+      s.style.animationDelay = (big ? rand(0, 1.5) : -rand(0, 11)) + 's';
+      s.style.width = s.style.height = rand(big ? 4 : 2, big ? 9 : 5) + 'px';
+      s.style.setProperty('--drift', rand(-40, 40) + 'px');
+      fx.appendChild(s); if (life) setTimeout(() => s.remove(), life);
+    }
   }
-  const lights = st.querySelector('.roof-lights');
+  addFlakes(34);
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement('b'); s.className = 'sky-star';
+    s.style.left = rand(0, 100) + '%'; s.style.top = rand(2, 48) + '%'; s.style.animationDelay = -rand(0, 3) + 's';
+    s.style.width = s.style.height = rand(1, 3) + 'px'; fx.appendChild(s);
+  }
+  const lights = $('.roof-lights');
   if (lights) {
-    const cols = ['#ff4d4d', '#ffd34d', '#4dff88', '#4dc3ff'];
-    let html = '';
+    const cols = ['#ff4d4d', '#ffd34d', '#4dff88', '#4dc3ff']; let html = '';
     for (let i = 0; i <= 10; i++) {
-      const t = i / 10, x = 252 + t * 55, y = 168 - t * 40, x2 = 307 + t * 55, y2 = 128 + t * 40;
-      html += `<circle cx="${x}" cy="${y}" r="2.6" fill="${cols[i % 4]}" class="bulb" style="animation-delay:${-i * .3}s"/>`;
-      if (i) html += `<circle cx="${x2}" cy="${y2}" r="2.6" fill="${cols[(i + 2) % 4]}" class="bulb" style="animation-delay:${-i * .37}s"/>`;
+      const t = i / 10;
+      html += `<circle cx="${252 + t * 55}" cy="${168 - t * 40}" r="2.6" fill="${cols[i % 4]}" class="bulb" style="animation-delay:${-i * .3}s"/>`;
+      if (i) html += `<circle cx="${307 + t * 55}" cy="${128 + t * 40}" r="2.6" fill="${cols[(i + 2) % 4]}" class="bulb" style="animation-delay:${-i * .37}s"/>`;
     }
     lights.innerHTML = html;
   }
 
+  /* --- the crew --- */
+  const LANES = [3, 11, 6, 14, 8, 4, 12];
   const actors = CREW.map((c, i) => {
     const a = document.createElement('button');
     a.className = 'actor ' + c.costume;
-    a.setAttribute('aria-label', 'Tap ' + (c.name || kindName(c)) + ' to say hello');
+    a.setAttribute('aria-label', 'Tap or drag ' + (c.name || kindName(c)));
     const bob = document.createElement('div'); bob.className = 'bob'; bob.appendChild(makeFig(c)); a.appendChild(bob);
     const bub = document.createElement('div'); bub.className = 'bubble'; a.appendChild(bub);
-    const lane = [2, 9, 5, 12, 7, 3, 10][i % 7];          // % from the bottom: lower lanes are nearer
+    const lane = LANES[i % LANES.length];
     a.style.bottom = lane + '%'; a.style.zIndex = 50 - lane;
     a.style.setProperty('--scale', (1.06 - lane * .012).toFixed(3));
     layer.appendChild(a);
-    const s = { el: a, bob, bub, c, x: (i + .5) / CREW.length, target: Math.random(), pause: rand(.5, 3),
-      speed: c.costume === 'reindeer' ? rand(.16, .22) : c.costume === 'santa' ? .07 : rand(.08, .11), w: 0, dir: 1 };
-    a.addEventListener('click', () => { s.pause = 2.6; a.classList.remove('walking'); flash(a, 'jump', 700); flash(a, 'waving', 1600); say(s); sound(c.costume); });
+    const s = { el: a, bob, bub, c, lane, x: (i + .5) / CREW.length, target: Math.random(), pause: rand(.5, 3),
+      speed: c.costume === 'reindeer' ? rand(.15, .2) : c.costume === 'santa' ? .07 : rand(.08, .11),
+      boost: 1, w: 0, h: 0, dir: 1, lift: 0, vy: 0, held: false, mode: 'wander', onArrive: null };
+    bindDrag(s);
     return s;
   });
+  const byName = n => actors.find(s => s.c.name === n) || pick(actors);
 
-  let W = 0;
-  const measure = () => { W = st.clientWidth; st.style.setProperty('--h', st.clientHeight + 'px'); actors.forEach(s => s.w = s.el.offsetWidth); };
+  let W = 0, H = 0;
+  function measure() {
+    W = st.clientWidth; H = st.clientHeight;
+    st.style.setProperty('--h', H + 'px');
+    svg.setAttribute('preserveAspectRatio', H > W * 1.02 ? 'xMidYMax meet' : 'xMidYMax slice');
+    actors.forEach(s => { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; });
+  }
   measure(); addEventListener('resize', measure);
 
-  function say(s, text) {
+  function say(s, text, ms) {
     const b = s.bub; b.textContent = text || pick(linesFor(s.c));
     b.style.left = '50%'; b.classList.add('on');
-    // keep the bubble inside the stage
     requestAnimationFrame(() => {
       const r = b.getBoundingClientRect(), sr = st.getBoundingClientRect(); let shift = 0;
       if (r.left < sr.left + 6) shift = sr.left + 6 - r.left; else if (r.right > sr.right - 6) shift = sr.right - 6 - r.right;
       b.style.left = `calc(50% + ${shift}px)`;
     });
-    clearTimeout(s.sayT); s.sayT = setTimeout(() => b.classList.remove("on"), 2300);
+    clearTimeout(s.sayT); s.sayT = setTimeout(() => b.classList.remove('on'), ms || 2300);
+  }
+  function tap(s) {
+    s.pause = 2.6; s.el.classList.remove('walking');
+    flash(s.el, 'jump', 700); flash(s.el, 'waving', 1600); say(s); sound(s.c.costume);
   }
   function idleAct(s) {
     const r = Math.random();
@@ -170,38 +191,202 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
     else if (r < .85) flash(s.el, 'waving', 1600);
   }
 
+  /* --- pick them up and throw them around --- */
+  function bindDrag(s) {
+    const a = s.el; let sx = 0, sy = 0, id = null, dragging = false, lastX = 0, lastT = 0, vx = 0;
+    a.addEventListener('pointerdown', e => {
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; dragging = false;
+      try { a.setPointerCapture(id); } catch (_) {}
+    });
+    a.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      if (!dragging && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) {
+        dragging = true; s.held = true; s.mode = 'wander'; s.onArrive = null;
+        a.classList.add('held'); a.classList.remove('walking');
+        say(s, pick(['Wheee! 🎈', 'Put me down! 😆', 'I can fly!', 'Whoa, whoa, whoa!']));
+        if (navigator.vibrate) navigator.vibrate(15);
+      }
+      if (!dragging) return;
+      const r = st.getBoundingClientRect(), ground = r.bottom - H * s.lane / 100;
+      s.x = Math.min(1, Math.max(0, (e.clientX - r.left - s.w / 2) / Math.max(1, W - s.w)));
+      s.lift = Math.max(0, Math.min(H * .8, ground - e.clientY - s.h * .35));
+      const now = performance.now(); vx = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+    });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null;
+      if (dragging) {
+        s.held = false; a.classList.remove('held'); s.vy = 0; s.pause = rand(1.5, 3);
+        s.fling = Math.max(-1.2, Math.min(1.2, vx * 1.5));       // a little sideways throw
+      } else if (e.type === 'pointerup') tap(s);
+      dragging = false;
+    };
+    a.addEventListener('pointerup', end); a.addEventListener('pointercancel', end);
+    a.addEventListener('click', e => { if (e.detail === 0) tap(s); });      // keyboard
+  }
+
+  /* --- tap the ground: everyone comes running; tap the sky: make a wish --- */
+  function gather(px) {
+    const m = document.createElement('i'); m.className = 'marker'; m.style.left = px + 'px'; m.textContent = '✦';
+    fx.appendChild(m); setTimeout(() => m.remove(), 1400);
+    actors.forEach((s, i) => {
+      if (s.held) return;
+      s.mode = 'wander'; s.pause = 0; s.boost = 2.4;
+      s.target = Math.min(1, Math.max(0, (px - s.w / 2) / (W - s.w) + rand(-.16, .16)));
+      s.onArrive = Math.random() < .5 ? () => say(s, pick(['Coming! 🏃', 'What is it?', 'Ooh, what\'s here?', 'Is it food?! 🍛'])) : null;
+    });
+  }
+  function wish(x, y) {
+    confetti(x, y, 18, .35);
+    const s = document.createElement('i'); s.className = 'shoot'; s.style.left = x + 'px'; s.style.top = y + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1200);
+    if (Math.random() < .6) say(pick(actors), pick(['Make a wish! ✨', 'A shooting star!', 'I wished for lollies 🍭', 'Ooooh! 🤩']));
+    sound('reindeer');
+  }
+  const tree = $('#tree'), house = $('#house'), moon = $('#moon'), msleigh = $('#moonsleigh');
+  st.addEventListener('click', e => {
+    if (e.target.closest('.actor, .present')) return;
+    const r = st.getBoundingClientRect();
+    if (e.target.closest('#tree')) {
+      flash(tree, 'lit', 2600); sound('santa');
+      say(byName('Inaaya'), pick(['Ooh, sparkly! ✨', 'Is it present time yet? 🎁', 'Can I open one now?']));
+      return;
+    }
+    if (e.target.closest('#house')) {
+      flash(house, 'lit', 2600); sound('elf');
+      say(byName('Mala'), pick(['Come inside, dinner\'s ready! 🍛', 'Shoes off at the door!', 'It\'s warm inside! 🔥']));
+      return;
+    }
+    if (e.target.closest('#moon')) {
+      flash(msleigh, 'go', 3300); sound('santa');
+      setTimeout(() => say(byName('Simba'), 'Was that Santa?! 🦌'), 900);
+      return;
+    }
+    const groundTop = $('#ground').getBoundingClientRect().top;
+    if (e.clientY > groundTop + 6) gather(e.clientX - r.left); else wish(e.clientX, e.clientY);
+  });
+
+  /* --- party buttons --- */
+  let busy = null;
+  const ACTIONS = {
+    dance() {
+      st.classList.add('disco');
+      actors.forEach((s, i) => { s.mode = 'dance'; s.el.classList.remove('walking'); s.el.classList.add('dance'); s.el.style.setProperty('--dd', (i % 2 ? -.23 : 0) + 's'); });
+      say(byName('Alvina'), 'DJ Alvina, hit it! 🎧', 2600);
+      setTimeout(() => say(byName('Sandy'), 'Ho ho ho! Look at me go! 🕺', 2400), 1800);
+      setTimeout(() => say(byName('Bella'), 'Woof woof! 🐾', 2000), 3400);
+      let beats = 0; const t = setInterval(() => { sound(beats % 3 ? 'elf' : 'santa'); if (++beats > 12) clearInterval(t); }, 480);
+      return 6500;
+    },
+    snow() {
+      addFlakes(90, true, 8000); st.classList.add('blizzard');
+      setTimeout(() => st.classList.remove('blizzard'), 7000);
+      say(byName('Yoshna'), 'Snowball fight! First to 3 wins ❄️');
+      setTimeout(() => say(byName('Simba'), 'Brrr! Good thing I have fur 💛'), 1500);
+      return 3000;
+    },
+    photo() {
+      const order = ['Bella', 'Yoshna', 'Alvina', 'Sandy', 'Mala', 'Inaaya', 'Simba'];
+      const line = order.map(n => actors.find(s => s.c.name === n)).filter(Boolean);
+      actors.forEach(s => { if (!line.includes(s)) line.push(s); });
+      line.forEach((s, k) => {
+        s.mode = 'photo'; s.pause = 0; s.boost = 3; s.held = false;
+        s.target = (k + .5) / line.length;
+        s.onArrive = () => { s.pause = 99; s.el.classList.remove('walking'); };
+      });
+      say(byName('Sandy'), 'Everyone! Group photo! 📸');
+      setTimeout(() => {
+        line.forEach((s, k) => setTimeout(() => { say(s, pick(['Cheese! 😁', 'Merry Christmas!', 'Say cheese!', '✌️'])); flash(s.el, 'waving', 1600); }, k * 90));
+        setTimeout(() => {
+          const f = $('.flashbulb'); flash(f, 'on', 700); sound('santa');
+          const cap = $('.photo-cap'); flash(cap, 'on', 3400);
+        }, 900);
+        setTimeout(() => line.forEach(s => { s.mode = 'wander'; s.pause = rand(.5, 2); s.onArrive = null; }), 4600);
+      }, 2600);
+      return 7000;
+    },
+    gifts() {
+      const msgs = ['A hug from Bella 🐾', 'Extra dessert from Chef Mala 🍰', 'One free cheat from Yoshna 🎲', 'A song request for DJ Alvina 🎧',
+        'Chaos, courtesy of Inaaya 😈', 'A big ho ho ho from Santa Sandy 🎅', 'Golden fur, all over you 💛', 'Seconds AND thirds! 🍛', 'A lolly… (don\'t tell Inaaya) 🍭'];
+      const cols = ['#d22b34', '#2b7bd2', '#1f9a4e', '#e6c46a', '#9b4dd2'];
+      for (let i = 0; i < 5; i++) setTimeout(() => {
+        const p = document.createElement('button'); p.className = 'present'; p.setAttribute('aria-label', 'Open a present');
+        const c = pick(cols);
+        p.innerHTML = `<svg viewBox="0 0 60 60"><rect class="box" x="6" y="24" width="48" height="34" rx="3" fill="${c}"/><rect x="26" y="24" width="8" height="34" fill="#fff6d2"/><g class="lid"><rect x="2" y="16" width="56" height="10" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)"/><rect x="26" y="16" width="8" height="10" fill="#fff6d2"/><path d="M30 16 C 18 2, 8 12, 30 16 C 52 12, 42 2, 30 16Z" fill="#fff6d2" stroke="#e6c46a" stroke-width="1.5"/></g></svg>`;
+        p.style.left = rand(4, 84) + '%'; p.style.bottom = rand(2, 14) + '%';
+        fx.parentNode.appendChild(p);
+        let opened = false;
+        p.addEventListener('click', () => {
+          if (opened) return; opened = true; p.classList.add('open');
+          const r = p.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, 40, .5); sound('elf');
+          const m = document.createElement('span'); m.className = 'gift-msg'; m.textContent = pick(msgs); p.appendChild(m);
+          setTimeout(() => p.remove(), 2600);
+        });
+        setTimeout(() => { if (!opened) { p.classList.add('gone'); setTimeout(() => p.remove(), 600); } }, 22000);
+      }, i * 260);
+      say(byName('Inaaya'), 'PRESENTS!! Tap them! 🎁');
+      return 1600;
+    }
+  };
+  const bar = document.getElementById('stage-bar');
+  if (bar) bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b || busy) return;
+    if (st.getBoundingClientRect().top < 0 || st.getBoundingClientRect().bottom > innerHeight) st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const ms = ACTIONS[b.dataset.act]();
+    bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    busy = setTimeout(() => {
+      busy = null; bar.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      if (b.dataset.act === 'dance') { st.classList.remove('disco'); actors.forEach(s => { s.mode = 'wander'; s.el.classList.remove('dance'); s.pause = rand(.3, 1.5); }); }
+    }, ms);
+  });
+
   if (REDUCED) { actors.forEach(s => s.el.style.transform = `translate3d(${s.x * (W - s.w)}px,0,0)`); return; }
 
+  /* --- the main loop --- */
   let running = false, last = 0;
   function frame(t) {
     if (!running) return;
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
     for (const s of actors) {
-      if (s.pause > 0) {
+      if (s.held) { /* follows the finger */ }
+      else if (s.lift > 0 || s.vy !== 0) {
+        s.vy += 2600 * dt; s.lift -= s.vy * dt;
+        if (s.fling) { s.x = Math.min(1, Math.max(0, s.x + s.fling * dt)); s.fling *= .96; }
+        if (s.lift <= 0) {
+          if (s.vy > 450) { s.vy = -s.vy * .38; s.lift = .01; sound('reindeer'); }
+          else { s.lift = 0; s.vy = 0; s.fling = 0; flash(s.el, 'jump', 700); say(s, pick(['Again! Again! 😆', 'That was fun!', 'Ouch! 😵', 'Ta-da! ✨'])); }
+        }
+      }
+      else if (s.mode === 'dance') { /* dancing on the spot */ }
+      else if (s.pause > 0) {
         s.pause -= dt;
-        if (s.pause <= 0) { s.target = Math.random(); }
+        if (s.pause <= 0 && s.mode === 'wander') s.target = Math.random();
       } else {
-        const d = s.target - s.x, step = s.speed * dt;
-        if (Math.abs(d) <= step) { s.x = s.target; s.pause = rand(1.2, 4); s.el.classList.remove('walking'); if (Math.random() < .5) idleAct(s); }
-        else {
+        const d = s.target - s.x, step = s.speed * s.boost * dt;
+        if (Math.abs(d) <= step) {
+          s.x = s.target; s.boost = 1; s.el.classList.remove('walking');
+          if (s.onArrive) { const f = s.onArrive; s.onArrive = null; s.pause = rand(1.5, 3); f(); }
+          else { s.pause = rand(1.2, 4); if (Math.random() < .5) idleAct(s); }
+        } else {
           s.x += Math.sign(d) * step;
           if (!s.el.classList.contains('walking')) s.el.classList.add('walking');
           if (Math.sign(d) !== s.dir) { s.dir = Math.sign(d); s.el.style.setProperty('--lean', (s.dir * 4) + 'deg'); }
         }
       }
-      s.el.style.transform = `translate3d(${(s.x * (W - s.w)).toFixed(1)}px,0,0)`;
+      s.el.style.transform = `translate3d(${(s.x * (W - s.w)).toFixed(1)}px,${(-s.lift).toFixed(1)}px,0)`;
     }
     requestAnimationFrame(frame);
   }
   const start = () => { if (!running && !document.hidden) { running = true; last = 0; measure(); requestAnimationFrame(frame); } };
   const stop = () => { running = false; };
-  new IntersectionObserver(es => es[0].isIntersecting ? start() : stop(), { threshold: .05 }).observe(st);
+  new IntersectionObserver(es => es[0].isIntersecting ? start() : stop(), { threshold: .02 }).observe(st);
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-  // say hello once the scene first comes into view
   let greeted = false;
   new IntersectionObserver(es => {
-    if (es[0].isIntersecting && !greeted) { greeted = true; actors.forEach((s, i) => setTimeout(() => say(s, i === 0 ? "Ho ho ho! Welcome! 🎅" : undefined), 400 + i * 1500)); }
-  }, { threshold: .5 }).observe(st);
+    if (es[0].isIntersecting && !greeted) {
+      greeted = true;
+      actors.forEach((s, i) => setTimeout(() => say(s, i === 0 ? 'Ho ho ho! Welcome! 🎅' : undefined), 400 + i * 1500));
+    }
+  }, { threshold: .4 }).observe(st);
 })();
 
 /* ---------- Santa's sleigh, pulled by the reindeer-dogs, flies across the screen ---------- */
@@ -246,17 +431,17 @@ function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.
 })();
 
 /* ---------- Confetti when the envelope opens ---------- */
-function confetti(x, y) {
+function confetti(x, y, n = 90, spread = 1) {
   if (REDUCED) return;
   const cols = ['#e6c46a', '#f3dc98', '#d22b34', '#1f9a4e', '#ffffff'];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < n; i++) {
     const p = document.createElement('i'); p.className = 'confetti';
     const star = Math.random() < .3;
     if (star) { p.textContent = '✦'; p.style.color = pick(cols); p.style.fontSize = rand(10, 18) + 'px'; p.classList.add('star'); }
     else { p.style.background = pick(cols); p.style.width = rand(6, 10) + 'px'; p.style.height = rand(8, 14) + 'px'; }
     p.style.left = x + 'px'; p.style.top = y + 'px';
     document.body.appendChild(p);
-    const a = rand(0, Math.PI * 2), v = rand(120, Math.min(innerWidth, 520) * .8), dx = Math.cos(a) * v, dy = Math.sin(a) * v - 140;
+    const a = rand(0, Math.PI * 2), v = rand(120, Math.min(innerWidth, 520) * .8) * spread, dx = Math.cos(a) * v, dy = Math.sin(a) * v - 140 * spread;
     p.animate([
       { transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
       { transform: `translate(${dx * .8}px,${dy * .8}px) rotate(${rand(-360, 360)}deg)`, opacity: 1, offset: .4 },
