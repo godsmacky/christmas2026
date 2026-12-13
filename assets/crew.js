@@ -5,13 +5,21 @@
    Fill in name / role / note / lines to personalise each one.
    ============================================================ */
 const CREW = [
-  { img:'assets/crew/p1.png',   crop:[.12,.12,.80,.80], costume:'santa',    skin:'#b98258', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/p5.png',   crop:[.15,.04,.72,.72], costume:'elf',      skin:'#c08865', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/dog1.png', crop:[.12,.34,.76,.64], costume:'reindeer', role:'', name:'', note:'', lines:[] },
-  { img:'assets/crew/dog2.png', crop:[.11,.34,.78,.64], costume:'reindeer', role:'', name:'', note:'', lines:[] },
+  { img:'assets/crew/p1.png',   crop:[.12,.12,.80,.80], costume:'santa',    skin:'#b98258', name:'Sandy',  role:'Free advice', note:'(whether you ask or not)',
+    lines:['Ho ho ho! Free advice, anyone? 🎅', 'Have you been good this year? 👀', 'My advice: have seconds!', 'I have opinions. Ask me!'] },
+  { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games',       note:'(no cheating… mostly)',
+    lines:['Games at 4! 🎲', 'I never cheat… often 😇', 'Ready to lose? 😏', 'Rules are more like guidelines'] },
+  { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'Karaoke',     note:'(earplugs optional)',
+    lines:['Mic check! 🎤', 'Karaoke later? 🎶', 'Earplugs at the door 😅', 'All I want for Christmas is… the mic'] },
+  { img:'assets/crew/p5.png',   crop:[.13,.17,.75,.68], costume:'elf',      skin:'#c08865', name:'Mala',   role:'Food',        note:'(come hungry!)',
+    lines:['Come hungry! 🍛', 'Who wants seconds?', 'Dinner is nearly ready!', 'Save room for dessert 🍰'] },
+  { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'',
+    lines:['CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁', 'Merry Christmas! 🎄'] },
+  { img:'assets/crew/dog1.png', crop:[.12,.34,.76,.64], costume:'reindeer', name:'Bella',  role:'Welcome committee', note:'',
+    lines:['Woof! Welcome! 🐾', 'Belly rubs at the door please', 'Golden fur, free with every hug 💛'] },
+  { img:'assets/crew/dog2.png', crop:[.19,.36,.62,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
+    hatY:'-50%', face:'brightness(1.2) saturate(1.1)',
+    lines:['Did someone say snacks? 🍖', 'Woof! I am on the welcome committee', 'Hugs come with fur 💛'] },
 ];
 const LINES = {
   santa:    ['Ho ho ho! 🎅', 'Free advice: have seconds', 'Have you been good? 👀', 'See you on the 24th!', 'Who ate my cookies?'],
@@ -72,6 +80,8 @@ function makeFig(c) {
   const ears = c.costume === 'elf' ? `<div class="ears">${SVG.elfEars(s)}</div>` : '';
   f.innerHTML = `<div class="head"><div class="hat">${hat}</div>${ears}<div class="face"></div></div>${body}`;
   cropFace(f.querySelector('.face'), c);
+  if (c.hatY) f.style.setProperty('--hat-y', c.hatY);
+  if (c.face) f.querySelector('.face').style.filter = c.face;
   return f;
 }
 const kindName = c => c.costume === 'santa' ? 'Santa' : c.costume === 'elf' ? 'Elf' : 'Reindeer';
