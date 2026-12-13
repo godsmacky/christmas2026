@@ -5,13 +5,13 @@
    Fill in name / role / note / lines to personalise each one.
    ============================================================ */
 const CREW = [
-  { img:'assets/crew/p1.png',   crop:[.12,.12,.80,.80], costume:'santa',    skin:'#b98258', name:'Sandy',  role:'Free advice', note:'(whether you ask or not)',
-    lines:['Ho ho ho! Free advice, anyone? 🎅', 'Have you been good this year? 👀', 'My advice: have seconds!', 'I have opinions. Ask me!'] },
+  { img:'assets/crew/sandy.png', crop:[.06,.03,.88,.90], costume:'santa',   skin:'#b98258', name:'Sandy',  role:'Santa', note:'',
+    lines:['Ho ho ho! 🎅', 'Have you been good this year? 👀', 'See you on the 24th!', 'Who ate my cookies? 🍪'] },
   { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games',       note:'(no cheating… mostly)',
     lines:['Games at 4! 🎲', 'I never cheat… often 😇', 'Ready to lose? 😏', 'Rules are more like guidelines'] },
   { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'Karaoke',     note:'(earplugs optional)',
     lines:['Mic check! 🎤', 'Karaoke later? 🎶', 'Earplugs at the door 😅', 'All I want for Christmas is… the mic'] },
-  { img:'assets/crew/p5.png',   crop:[.13,.17,.75,.68], costume:'elf',      skin:'#c08865', name:'Mala',   role:'Food',        note:'(come hungry!)',
+  { img:'assets/crew/mala.png',  crop:[.10,.05,.80,.86], costume:'elf',      skin:'#c08865', name:'Mala',   role:'Food',        note:'(come hungry!)',
     lines:['Come hungry! 🍛', 'Who wants seconds?', 'Dinner is nearly ready!', 'Save room for dessert 🍰'] },
   { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'',
     lines:['CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁', 'Merry Christmas! 🎄'] },
@@ -22,7 +22,7 @@ const CREW = [
     lines:['Did someone say snacks? 🍖', 'Woof! I am on the welcome committee', 'Hugs come with fur 💛'] },
 ];
 const LINES = {
-  santa:    ['Ho ho ho! 🎅', 'Free advice: have seconds', 'Have you been good? 👀', 'See you on the 24th!', 'Who ate my cookies?'],
+  santa:    ['Ho ho ho! 🎅', 'Have you been good? 👀', 'See you on the 24th!', 'Who ate my cookies?'],
   elf:      ['Merry Christmas! 🎄', 'Karaoke later? 🎤', 'Who\'s hungry? 🍗', 'No peeking at presents!', 'Games at 4! 🎲', 'Jingle all the way!', 'Bring your appetite!'],
   reindeer: ['Woof! 🐾', 'Belly rubs at the door', 'Golden fur, free with every hug 💛', 'Did someone say snacks?', 'I\'m on the welcome committee!'],
 };

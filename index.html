@@ -488,7 +488,7 @@ document.getElementById('cal').addEventListener('click', () => {
     'UID:xmas-eve-'+y+'@ramasawmy','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
     'DTSTART;TZID=Australia/Melbourne:'+y+'1224T160000','DTEND;TZID=Australia/Melbourne:'+y+'1224T230000',
     'SUMMARY:Christmas Eve with the Ramasawmys 🎄','LOCATION:54 Clapham Avenue\\, Wollert VIC 3750',
-    'DESCRIPTION:Games\\, karaoke\\, food\\, free advice\\, chaos and a golden welcome committee!','END:VEVENT','END:VCALENDAR'
+    'DESCRIPTION:Games\\, karaoke\\, food\\, chaos and a golden welcome committee!','END:VEVENT','END:VCALENDAR'
   ].join('\r\n');
   const blob = new Blob([ics], {type:'text/calendar'}), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'christmas-eve-ramasawmys.ics';
