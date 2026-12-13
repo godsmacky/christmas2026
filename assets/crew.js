@@ -5,19 +5,19 @@
    Fill in name / role / note / lines to personalise each one.
    ============================================================ */
 const CREW = [
-  { img:'assets/crew/sandy.png', crop:[.06,.03,.88,.90], costume:'santa',   skin:'#b98258', name:'Sandy',  role:'Santa', note:'',
+  { img:'assets/crew/sandy.webp', crop:[.06,.03,.88,.90], costume:'santa',   skin:'#b98258', name:'Sandy',  role:'Santa', note:'',
     lines:['Ho ho ho! 🎅', 'Have you been good this year? 👀', 'See you on the 24th!', 'Who ate my cookies? 🍪'] },
-  { img:'assets/crew/p2.png',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games Coordinator', note:'(no cheating… mostly)',
+  { img:'assets/crew/yoshna.webp',   crop:[.15,.07,.72,.80], costume:'elf',      skin:'#c99474', name:'Yoshna', role:'Games Coordinator', note:'(no cheating… mostly)',
     lines:['Games at 4! 🎲', 'I never cheat… often 😇', 'Ready to lose? 😏', 'Rules are more like guidelines'] },
-  { img:'assets/crew/p4.png',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'DJ',          note:'(earplugs optional)',
+  { img:'assets/crew/alvina.webp',   crop:[.10,.01,.78,.95], costume:'elf',      skin:'#a8714e', name:'Alvina', role:'DJ',          note:'(earplugs optional)',
     lines:['DJ Alvina in the house! 🎧', 'Turn it up! 🎶', 'Requests? I\'ll think about it 😏', 'Earplugs at the door 😅'] },
-  { img:'assets/crew/mala.png',  crop:[.07,.07,.86,.86], costume:'elf',      skin:'#b07a58', name:'Mala',   role:'Chef Extraordinaire', note:'(come hungry!)',
+  { img:'assets/crew/mala.webp',  crop:[.07,.07,.86,.86], costume:'elf',      skin:'#b07a58', name:'Mala',   role:'Chef Extraordinaire', note:'(come hungry!)',
     lines:['Come hungry! 🍛', 'Who wants seconds?', 'Dinner is nearly ready!', 'Save room for dessert 🍰'] },
-  { img:'assets/crew/p3.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'(if she asks for lollies, do not give in)',
+  { img:'assets/crew/inaaya.webp',  crop:[.10,.25,.68,.65], costume:'elf',      skin:'#c99070', name:'Inaaya', role:'Chaos',       note:'(if she asks for lollies, do not give in)',
     lines:['Can I have lollies? 🍭', 'Pleeease, just one lolly? 🥺', 'CHAOS TIME! 😈', 'Catch me if you can!', 'Is it present time yet? 🎁'] },
-  { img:'assets/crew/dog1.png', crop:[.12,.34,.76,.64], costume:'reindeer', name:'Bella',  role:'Welcome committee', note:'',
+  { img:'assets/crew/bella.webp', crop:[.12,.34,.76,.64], costume:'reindeer', name:'Bella',  role:'Welcome committee', note:'',
     lines:['Woof! Welcome! 🐾', 'Belly rubs at the door please', 'Golden fur, free with every hug 💛'] },
-  { img:'assets/crew/dog2.png', crop:[.16,.36,.68,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
+  { img:'assets/crew/simba.webp', crop:[.16,.36,.68,.64], costume:'reindeer', name:'Simba',  role:'Welcome committee', note:'',
     hatY:'-80%', face:'brightness(1.2) saturate(1.1)',
     lines:['Did someone say snacks? 🍖', 'Woof! I am on the welcome committee', 'Hugs come with fur 💛'] },
 ];
@@ -520,4 +520,24 @@ addEventListener('invite:open', e => confetti(e.detail.x, e.detail.y));
       else { await navigator.clipboard.writeText(location.href); b.querySelector('span').textContent = 'Link copied!'; setTimeout(() => b.querySelector('span').textContent = 'Share', 2000); }
     } catch (e) {}
   });
+})();
+
+/* ---------- "Keep scrolling" hint: shows when there's more below, hides while scrolling and at the end ---------- */
+(function scrollHint() {
+  const h = document.getElementById('scrollhint'), sub = document.getElementById('scrollhint-sub'); if (!h) return;
+  const NEXT = [['#countdown', 'the countdown is on'], ['#stage', 'the North Pole is live'], ['.photos', 'a peek at our tree'],
+                ['.rundown-title', 'meet the crew'], ['.actions', 'calendar & directions']];
+  let opened = false, idle;
+  function update() {
+    if (!opened) return;
+    const nearEnd = scrollY + innerHeight > document.documentElement.scrollHeight - 160;
+    const next = NEXT.map(([s, t]) => [document.querySelector(s), t]).find(([el]) => el && el.getBoundingClientRect().top > innerHeight * .82);
+    if (nearEnd || !next) { h.classList.remove('on'); return; }
+    sub.textContent = next[1];
+    h.classList.add('on');
+  }
+  addEventListener('scroll', () => { h.classList.remove('on'); clearTimeout(idle); idle = setTimeout(update, 900); }, { passive: true });
+  addEventListener('resize', update);
+  addEventListener('invite:open', () => setTimeout(() => { opened = true; update(); }, 2600));
+  h.addEventListener('click', () => scrollBy({ top: innerHeight * .75, behavior: 'smooth' }));
 })();

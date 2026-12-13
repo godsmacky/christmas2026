@@ -13,7 +13,8 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/crew.css">
 <style>
   :root{
@@ -113,11 +114,11 @@
   .photos{position:relative;height:clamp(260px,78vw,400px);margin:30px auto 8px;max-width:440px}
   .polaroid{position:absolute;background:#fff;padding:8px 8px 10px;border-radius:2px;box-shadow:0 14px 28px rgba(0,0,0,.45);
     opacity:0;transition:opacity .8s ease, transform 1s cubic-bezier(.2,.8,.2,1)}
-  .polaroid div{width:100%;height:100%;background-image:url(assets/invite.webp);background-repeat:no-repeat}
+  .polaroid div{width:100%;height:100%;background-repeat:no-repeat;background-size:cover;background-position:center}
   .p1{width:58%;aspect-ratio:408/505;left:4%;top:0;transform:rotate(-12deg) translateY(30px)}
-  .p1 div{background-size:275% auto;background-position:8.68% 15.05%}
+  .p1 div{background-image:url(assets/photo-tree.webp)}
   .p2{width:43%;aspect-ratio:284/298;right:4%;bottom:0;transform:rotate(14deg) translateY(30px)}
-  .p2 div{background-size:395.07% auto;background-position:21.24% 60.87%}
+  .p2 div{background-image:url(assets/photo-ornament.webp)}
   .show .p1{opacity:1;transform:rotate(-5deg);transition-delay:.5s}
   .show .p2{opacity:1;transform:rotate(6deg);transition-delay:.75s}
 
@@ -147,6 +148,15 @@
   .twinkle{position:absolute;pointer-events:none;color:var(--gold-soft);animation:tw 2.6s ease-in-out infinite}
   @keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 
+  /* keep scrolling hint */
+  #scrollhint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:19;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 18px 6px;border-radius:999px;border:1px solid rgba(230,196,106,.7);
+    background:rgba(10,42,24,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--gold-soft);font-family:var(--serif);
+    box-shadow:0 8px 20px rgba(0,0,0,.4);transition:opacity .45s ease, transform .45s ease;cursor:pointer;font-size:15px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+  #scrollhint small{font-weight:500;font-style:italic;font-size:12px;letter-spacing:0;opacity:.85}
+  #scrollhint svg{width:18px;height:18px;margin-top:1px;animation:nudge 1.4s ease-in-out infinite}
+  #scrollhint.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  @keyframes nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
   /* music toggle */
   #music{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;
     width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:rgba(10,42,24,.85);color:var(--gold-soft);
@@ -300,6 +310,7 @@
   </article>
 </main>
 
+<button id="scrollhint" aria-label="Keep scrolling for more"><span>Keep scrolling</span><small id="scrollhint-sub">more surprises below</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
 <button id="music" aria-label="Mute music" title="Music on/off">
   <svg class="on-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
   <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>
@@ -443,8 +454,11 @@ const Music = (() => {
   let current;
   // The invite's song: an MP3 that starts with the envelope tap. If it can't play, the synthesised carols take over.
   const song = new Audio('assets/music/xmas.mp3');
-  song.loop = true; song.preload = 'auto'; song.volume = .8; song.setAttribute('playsinline', '');
+  song.loop = true; song.preload = 'none'; song.volume = .8; song.setAttribute('playsinline', '');
   let usingSong = true;
+  // start downloading the song once the page itself has finished loading, so it never slows the first view
+  const preloadSong = () => { if (song.preload !== 'auto') { song.preload = 'auto'; song.load(); } };
+  if (document.readyState === 'complete') setTimeout(preloadSong, 300); else addEventListener('load', () => setTimeout(preloadSong, 300));
   function startCarols(){
     if (!ctx || playing) return;
     playing = true; current = buildQueue(songs[songIdx]); queue = current.events.slice();
@@ -457,6 +471,7 @@ const Music = (() => {
     init();
     if (ctx && ctx.state === 'suspended') ctx.resume();
     if (usingSong) {
+      song.preload = 'auto';                  // so the background download never restarts it
       song.muted = muted;
       const p = song.play();                       // must happen inside the tap for phones to allow it
       if (p && p.catch) p.catch(fallBack);
